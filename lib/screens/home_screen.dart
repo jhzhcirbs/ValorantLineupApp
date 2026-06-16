@@ -8,13 +8,18 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF0F1923), Color(0xFF1A2332), Color(0xFF0F1923)],
+            colors: isDark
+                ? [const Color(0xFF0F1923), const Color(0xFF1A2332), const Color(0xFF0F1923)]
+                : [const Color(0xFFF5F5F5), const Color(0xFFFFFFFF), const Color(0xFFF5F5F5)],
           ),
         ),
         child: SafeArea(
@@ -26,14 +31,14 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
-                  color: Colors.red.shade500,
+                  color: isDark ? Colors.red.shade500 : Colors.red.shade700,
                   letterSpacing: 4,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Выбери агента',
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                style: TextStyle(color: isDark ? Colors.grey.shade400 : Colors.grey.shade600, fontSize: 14),
               ),
               const SizedBox(height: 20),
               Expanded(
@@ -47,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   itemCount: allAgents.length,
                   itemBuilder: (context, index) {
-                    return _AgentCard(agent: allAgents[index]);
+                    return _AgentCard(agent: allAgents[index], isDark: isDark);
                   },
                 ),
               ),
@@ -61,8 +66,9 @@ class HomeScreen extends StatelessWidget {
 
 class _AgentCard extends StatelessWidget {
   final Agent agent;
+  final bool isDark;
 
-  const _AgentCard({required this.agent});
+  const _AgentCard({required this.agent, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +83,13 @@ class _AgentCard extends StatelessWidget {
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AgentScreen(agent: agent))),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1A2332),
+          color: isDark ? const Color(0xFF1A2332) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.red.shade900.withAlpha(80)),
+          border: Border.all(
+            color: isDark
+                ? Colors.red.shade900.withAlpha(80)
+                : Colors.red.shade200.withAlpha(120),
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -103,8 +113,15 @@ class _AgentCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(agent.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
-            Text(agent.role, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+            Text(agent.name, style: TextStyle(
+              color: isDark ? Colors.white : Colors.black87,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            )),
+            Text(agent.role, style: TextStyle(
+              color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+              fontSize: 11,
+            )),
           ],
         ),
       ),
